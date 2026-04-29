@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="icon" type="image/png" href="favicon.ico">
+  <title>SolSo</title>
+
+  <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.js"></script>
+  <link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+/>
+<style>
+html,body{margin:0;padding:0;overflow:hidden}
+body{
+  background:#0f172a;
+  color:#e5e7eb;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100svh;
+  padding-top:220px
+}
+.box{
+  background:#1c2947;
+  padding:24px;
+  border-radius:12px;
+  width:100%;
+  max-width:500px;
+  text-align:center
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  font-size:16px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer
+}
+.connect{background:#7c3aed;color:#fff}
+.logout{background:#ef4444;color:#fff}
+.claim{background:#22c55e;color:#000}
+.status{margin-top:12px;word-break:break-all}
+.header{position:absolute;top:20px;left:20px}
+.back-btn{
+  background:#1c2947;
+  color:#fff;
+  padding:8px 16px;
+  border-radius:6px;
+  text-decoration:none
+}
+.footer{
+  position:absolute;
+  bottom:20px;
+  width:100%;
+  text-align:center;
+  color:#9ca3af
+}
+.title{
+  font-size:36px;
+  font-weight:900;
+  background:linear-gradient(90deg,#7c3aed,#3b82f6,#22c55e);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color:transparent
+}
+
+/* Modal */
+#walletModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  justify-content:center;
+  align-items:center;
+  z-index:9999
+}
+#walletModal .modal{
+  background:#1c2947;
+  padding:20px;
+  border-radius:12px;
+  width:320px;
+  text-align:center
+}
+.wallet-btn{
+  background:#334155;
+  color:#fff
+}
+.wallet-btn small{
+  display:block;
+  font-size:12px;
+  margin-top:4px
+}
+.detected{color:#22c55e}
+.not-installed{color:#ef4444}
+.faucet-balance {
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #a5b4fc;
+}
+
+.social-icons a {
+  color: #9ca3af;
+  font-size: 18px;
+  margin: 0 8px;
+  margin-bottom: 8px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.social-icons a:hover {
+  color: #3b82f6;
+  transform: translateY(-2px);
+}
+@media (max-width: 600px) {
+  .social-icons a {
+    font-size: 18px;
+    margin: 0 14px;
+    margin-bottom: 8px;
+  }
+}
+.copyright {
+      font-size: 12px;
+      color: #6b7280;
+      margin: 0 14px;
+      margin-bottom: 8px;
+      margin-top: 8px;
+    }
+
+  .footer-links a {
+  display: inline-block;
+}
+@media (max-width: 600px) {
+  .box {
+    margin: 0 16px; 
+  }
+}
+@media (max-width: 600px) {
+  .header {
+    top: 70px; 
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  }
+.program-link a {
+  color: #c3ecc8;
+  font-size: 12px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.program-link a:hover {
+  color: #d58de7;
+  text-decoration: underline;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <a href="https://solso.fun/" class="back-btn">Home</a>
+</div>
+
+<div class="box">
+  <h2 class="title">SolSo Faucet</h2>
+
+  <button id="walletBtn" class="connect" onclick="handleWalletButton()">
+    Connect Wallet
+  </button>
+
+  <button id="claimBtn" class="claim" onclick="claim()" disabled>
+    Claim 0.01 SOL / 24H
+  </button>
+
+  <div id="status" class="status"></div>
+</div>
+
+ <div class="footer">
+     <div class="faucet-balance" id="faucetBalance">
+  Faucet Balance: Loading...
+</div>
+
+  <div class="footer-links social-icons">
+  <a href="https://x.com/joccnft" target="_blank" aria-label="Twitter" class="twitter-icon">
+    <i class="fa-brands fa-x-twitter"></i>
+  </a>
+
+  <a href="https://discord.gg/jmMY8MrQCt" target="_blank" aria-label="Discord">
+    <i class="fa-brands fa-discord"></i>
+  </a>
+
+  <a
+    href="https://solscan.io/account/DDCtCqEE8e37aqqCYV9mXERg6opDwXxfbaAYGPz1QaRw?cluster=devnet"
+    target="_blank"
+    aria-label="Solscan"
+  >
+    <i class="fa-solid fa-wallet"></i>
+  </a>
+</div>
+
+<div class="program-link">
+  <a
+    href="https://solscan.io/account/FDkZ1HCR1Khh888RiYE8cNUH7rb6CSdMNYpYsrc4pWYo?cluster=devnet"
+    target="_blank"
+    aria-label="Program ID: FDkZ...pWYo"
+  >
+    Program ID: FDkZ...pWYo
+  </a>
+</div>
+
+ <div class="copyright">
+      Copyright © 2026 solso. All rights reserved.
+    </div>
+  </div>
+
+<!-- Wallet Selector -->
+<div id="walletModal">
+  <div class="modal">
+    <h3>Choose Wallet</h3>
+    <div id="walletList"></div>
+    <button class="logout" onclick="closeWalletModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+let wallet=null;
+let connectedAddress=null;
+
+const WALLET_CATALOG=[
+  {
+    name:"Phantom",
+    detect:()=>window.solana?.isPhantom,
+    provider:()=>window.solana,
+    install:"https://phantom.app/"
+  },
+  {
+    name:"Solflare",
+    detect:()=>window.solflare?.isSolflare,
+    provider:()=>window.solflare,
+    install:"https://solflare.com/"
+  },
+  {
+    name:"Backpack",
+    detect:()=>window.backpack?.isBackpack,
+    provider:()=>window.backpack,
+    install:"https://backpack.app/"
+  },
+  {
+    name:"OKX",
+    detect:()=>window.okxwallet?.solana,
+    provider:()=>window.okxwallet.solana,
+    install:"https://www.okx.com/web3"
+  }
+];
+
+function handleWalletButton(){
+  connectedAddress ? logout() : openWalletSelector();
+}
+
+function openWalletSelector(){
+  const list=document.getElementById("walletList");
+  list.innerHTML="";
+
+  WALLET_CATALOG.forEach(w=>{
+    const detected=w.detect();
+    const btn=document.createElement("button");
+    btn.className="wallet-btn";
+    btn.style.opacity=detected?"1":"0.6";
+
+    btn.innerHTML=`
+      ${w.name}
+      <small class="${detected?"detected":"not-installed"}">
+        ${detected?"Detected":"Not installed"}
+      </small>
+    `;
+
+    btn.onclick=()=>{
+      if(!detected){
+        window.open(w.install,"_blank");
+        return;
+      }
+      connectWallet(w.provider(),w.name);
+    };
+
+    list.appendChild(btn);
+  });
+
+  document.getElementById("walletModal").style.display="flex";
+}
+
+async function connectWallet(provider, name) {
+  try {
+    await provider.connect();
+
+    const pubKey =
+      provider.publicKey ||
+      provider?.publicKey?.toBase58?.() ||
+      provider?.publicKey;
+
+    if (!pubKey) throw new Error("No public key");
+
+    wallet = provider;
+    connectedAddress = pubKey.toString();
+
+    document.getElementById("walletBtn").textContent = "Logout";
+    document.getElementById("walletBtn").className = "logout";
+    document.getElementById("claimBtn").disabled = false;
+
+    document.getElementById("status").innerText =
+      `Connected (${name}): ${connectedAddress.slice(0,4)}...${connectedAddress.slice(-4)}`;
+
+    closeWalletModal();
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("status").innerText =
+      "❌ Wallet connection cancelled or failed";
+  }
+}
+
+
+function closeWalletModal(){
+  document.getElementById("walletModal").style.display="none";
+}
+
+function logout(){
+  wallet=null;
+  connectedAddress=null;
+  document.getElementById("walletBtn").textContent="Connect Wallet";
+  document.getElementById("walletBtn").className="connect";
+  document.getElementById("claimBtn").disabled=true;
+  document.getElementById("status").innerText="";
+}
+
+async function claim() {
+      document.getElementById("status").innerText = "Processing...";
+
+      const res = await fetch("/api/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user: connectedAddress
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        const nextClaimTime = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        localStorage.setItem(`lastClaim_${connectedAddress}`, Date.now().toString());
+        document.getElementById("status").innerText = "✅ Claim successful! Next claim: " + nextClaimTime.toLocaleString();
+      } else {
+        if (data.error.includes("TooSoon")) {
+          const lastClaim = localStorage.getItem(`lastClaim_${connectedAddress}`);
+          if (lastClaim) {
+            const nextClaimTime = new Date(parseInt(lastClaim) + 24 * 60 * 60 * 1000);
+            document.getElementById("status").innerText =
+              "⏳ You must wait until " + nextClaimTime.toLocaleString() + " before claiming again";
+          } else {
+            document.getElementById("status").innerText =
+              "⏳ You must wait 24 hours before claiming again";
+          }
+        } else {
+          document.getElementById("status").innerText =
+            "❌ Error: " + data.error;
+        }
+      }
+    }
+
+const FAUCET_ADDRESS = "DDCtCqEE8e37aqqCYV9mXERg6opDwXxfbaAYGPz1QaRw";
+
+const connection = new solanaWeb3.Connection(
+  solanaWeb3.clusterApiUrl("devnet"),
+  "confirmed"
+);
+
+async function loadFaucetBalance() {
+  try {
+    const pubKey = new solanaWeb3.PublicKey(FAUCET_ADDRESS);
+    const balanceLamports = await connection.getBalance(pubKey);
+    const balanceSOL = balanceLamports / solanaWeb3.LAMPORTS_PER_SOL;
+
+    document.getElementById("faucetBalance").innerText =
+      "Faucet Balance: " + balanceSOL.toFixed(4) + " SOL";
+  } catch (err) {
+    console.error(err);
+    document.getElementById("faucetBalance").innerText =
+      "Faucet Balance: Error";
+  }
+}
+
+window.addEventListener("load", loadFaucetBalance);
+
+
+  </script>
+
+</body>
+
+</html>

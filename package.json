@@ -1,0 +1,9 @@
+{
+  "name": "solana-faucet",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "@coral-xyz/anchor": "^0.30.1"
+  }
+}
